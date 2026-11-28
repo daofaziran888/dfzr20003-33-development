@@ -54,7 +54,7 @@
           <td>{{ row.status }}</td>
           <td class="row-actions">
             <button
-              v-for="action in meta.actions"
+              v-for="action in visibleActions(row)"
               :key="action"
               class="link"
               type="button"
@@ -95,6 +95,8 @@
       <span v-if="crossRefInfo" class="cross-ref-info">{{ crossRefInfo }}</span>
     </footer>
 
+    <CataloguePanel v-if="showCataloguePanel" />
+
     <!-- 跨模块传承链面板 -->
     <aside v-if="showHeritagePanel" class="heritage-panel" data-testid="heritage-panel">
       <div class="panel-head">
@@ -132,9 +134,11 @@ import {
 } from '@/api/backend-service'
 import { fetchJson } from '@/api/client'
 import type { EntryRow } from '@/data/types'
+import CataloguePanel from '@/components/CataloguePanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
+const showCataloguePanel = computed(() => meta.key === 'publication')
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')
@@ -173,6 +177,14 @@ const statusSummary = computed(() =>
 function resetFilters() {
   filters.value = {}
   void reload()
+}
+
+function visibleActions(row: EntryRow): string[] {
+  // 缺证图录送审只对图录出版物开放，普通出版物记录不显示这个入口。
+  if (!row['图录类型']) {
+    return meta.actions.filter((action) => action !== '缺证图录送审')
+  }
+  return meta.actions
 }
 
 async function exportRows() {

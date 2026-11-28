@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.routers import ROUTERS
 from app.store import store
+from app.services import catalogue
 from app.services.pipeline import bootstrap_cross_references
 
 app = FastAPI(title="非遗手工艺传承工作台", version="1.0.0")
@@ -49,3 +50,8 @@ def init_cross_refs() -> None:
         print(f"[startup] bootstrap_cross_references failed: {result}")
     else:
         print(f"[startup] cross references bootstrapped: {result['success']}/{result['total']} ok")
+    scenario = catalogue.ensure_scenario()
+    if not scenario["ok"]:
+        print(f"[startup] catalogue scenario failed: {scenario}")
+    else:
+        print(f"[startup] catalogue scenario ready: publication {scenario['publication_id']}")
